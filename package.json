@@ -34,7 +34,7 @@
     "@typescript-eslint/parser": "8.73.0",
     "c8": "12.0.0",
     "eslint": "10.15.0",
-    "eslint-plugin-sonarjs": "4.2.2",
+    "eslint-plugin-sonarjs": "4.2.3",
     "husky": "9.1.7",
     "knip": "6.47.0",
     "node-reporter-sonarqube": "1.0.3",
@@ -65,5 +65,11 @@
   "type": "module",
   "engines": {
     "node": ">=22.12.0"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "test-exclude": {
+      "minimatch": "^11.0.9"
+    }
   }
 }
