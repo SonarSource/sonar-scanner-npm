@@ -35,6 +35,13 @@
     {
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/"
+    },
+    {
+      "description": "cross-spawn v8 is ESM-only and has no default export, which breaks eslint and foreground-child (c8). Keep the override on v7.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["overrides"],
+      "matchPackageNames": ["cross-spawn"],
+      "allowedVersions": "<8.0.0"
     }
   ],
   "hostRules": [
