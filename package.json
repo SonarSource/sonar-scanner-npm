@@ -68,7 +68,7 @@
   },
   "overrides": {
     "cross-spawn": "7.1.2",
-    "glob": "^14.0.6",
+    "glob": "^15.0.0",
     "test-exclude": {
       "minimatch": "11.0.10"
     }
