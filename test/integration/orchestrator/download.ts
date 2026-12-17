@@ -18,7 +18,7 @@
 import type { IncomingMessage } from 'node:http';
 import * as https from 'node:https';
 import * as fs from 'node:fs';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import * as path from 'node:path';
 import * as mkdirp from 'mkdirp';
 import * as os from 'node:os';
@@ -126,12 +126,15 @@ function download(
       }
       response.pipe(file);
       file.on('finish', () => {
-        file.close();
-        console.log('Download Completed');
-        // change path for where to unzip this
-        execSync(`unzip -o -q ${zipFilePath} -d ${outputFolderPath}`);
-        console.log('unzipped in ', outputFolderPath);
-        resolve(buildSonarQubePath(outputFolderPath, version));
+        try {
+          file.close();
+          console.log('Download Completed');
+          extractSonarQube(zipFilePath, outputFolderPath);
+          console.log('unzipped in ', outputFolderPath);
+          resolve(buildSonarQubePath(outputFolderPath, version));
+        } catch (error) {
+          reject(error);
+        }
       });
       file.on('error', (error: Error) => {
         console.error('Error while downloading file', error);
@@ -141,6 +144,19 @@ function download(
 
     https.get(options, handleResponse).on('error', reject);
   });
+}
+
+function extractSonarQube(zipFilePath: string, outputFolderPath: string) {
+  try {
+    execFileSync('unzip', ['-o', '-q', zipFilePath, '-d', outputFolderPath]);
+  } catch (error) {
+    if (process.platform !== 'win32' || (error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error;
+    }
+    fs.mkdirSync(outputFolderPath, { recursive: true });
+    const tarPath = path.join(process.env.SYSTEMROOT || 'C:\\Windows', 'System32', 'tar.exe');
+    execFileSync(tarPath, ['-xf', zipFilePath, '-C', outputFolderPath]);
+  }
 }
 
 function buildSonarQubeDownloadOptions(version: string) {
