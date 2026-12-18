@@ -58,7 +58,7 @@ export async function extractArchive(fromPath: string, toPath: string) {
     const extract = tarStream.extract();
 
     const extractionPromise = new Promise((resolve, reject) => {
-      extract.on('entry', async (header, stream, next) => {
+      extract.on('entry', (header, stream, next) => {
         const canonicalPath = path.normalize(toPath + path.sep + header.name);
 
         // Prevent Zip Slip vulnerability by ensuring the path is within the target directory
@@ -137,28 +137,32 @@ export async function validateChecksum(filePath: string, expectedChecksum: strin
   }
 }
 
-export async function getCacheDirectories(
+export function getCacheDirectories(
   properties: ScannerProperties,
   cacheFileData: CacheFileData,
 ) {
-  validateCacheFileData(cacheFileData);
-  const { checksum, filename } = cacheFileData;
-  const { fs } = getDeps();
-  const archivePath = path.join(getParentCacheDirectory(properties), checksum, filename);
-  const unarchivePath = path.join(
-    getParentCacheDirectory(properties),
-    checksum,
-    filename + UNARCHIVE_SUFFIX,
-  );
+  try {
+    validateCacheFileData(cacheFileData);
+    const { checksum, filename } = cacheFileData;
+    const { fs } = getDeps();
+    const archivePath = path.join(getParentCacheDirectory(properties), checksum, filename);
+    const unarchivePath = path.join(
+      getParentCacheDirectory(properties),
+      checksum,
+      filename + UNARCHIVE_SUFFIX,
+    );
 
-  // Create destination directory if it doesn't exist
-  const parentCacheDirectory = path.dirname(unarchivePath);
-  if (!fs.existsSync(parentCacheDirectory)) {
-    log(LogLevel.DEBUG, `Creating Cache directory as it doesn't exist: ${parentCacheDirectory}`);
-    fs.mkdirSync(parentCacheDirectory, { recursive: true });
+    // Create destination directory if it doesn't exist
+    const parentCacheDirectory = path.dirname(unarchivePath);
+    if (!fs.existsSync(parentCacheDirectory)) {
+      log(LogLevel.DEBUG, `Creating Cache directory as it doesn't exist: ${parentCacheDirectory}`);
+      fs.mkdirSync(parentCacheDirectory, { recursive: true });
+    }
+
+    return Promise.resolve({ archivePath, unarchivePath });
+  } catch (error) {
+    return Promise.reject(error);
   }
-
-  return { archivePath, unarchivePath };
 }
 
 function getParentCacheDirectory(properties: ScannerProperties) {
