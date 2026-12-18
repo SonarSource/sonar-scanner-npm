@@ -41,7 +41,7 @@
     "package-manifest-generator": "1.0.0-beta.4",
     "prettier": "3.10.2",
     "pretty-quick": "4.2.2",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "6.0.3"
   },
   "scripts": {
