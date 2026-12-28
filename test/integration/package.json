@@ -6,7 +6,7 @@
     "test": "tsx --test *.test.ts"
   },
   "dependencies": {
-    "axios": "1.22.0",
+    "axios": "1.23.0",
     "mkdirp": "3.0.1"
   },
   "devDependencies": {
